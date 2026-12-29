@@ -1,0 +1,35 @@
+name: Build Banana Native Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone BananaNative android branch
+        run: |
+          git clone --depth 1 --branch android https://git.eden-emu.dev/Wick3dPhant0m/BananaNative src
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;28.2.13676358 cmake;3.22.1'
+
+      - name: Build debug APK
+        working-directory: src/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: banana-native-android-debug
+          path: src/android/**/build/outputs/apk/**/*.apk
